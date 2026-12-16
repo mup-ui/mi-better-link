@@ -28,7 +28,7 @@
         <activity
             android:name=".WatchActivity"
             android:exported="false"
-            android:screenOrientation="landscapeLandscape"
+            android:screenOrientation="landscape"
             tools:ignore="LockedOrientationActivity" />
     </application>
 </manifest>
