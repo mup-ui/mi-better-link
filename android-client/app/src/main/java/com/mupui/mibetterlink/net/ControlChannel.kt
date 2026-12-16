@@ -12,6 +12,8 @@ import java.util.concurrent.TimeUnit
 /**
  * Control channel: WebSocket to the PC server (`/ws/headset`), JSON messages
  * per docs/PROTOCOL.md. Lifecycle: hello -> welcome -> (pair) -> commands.
+ *
+ * Server replies handled here: welcome, paired, games, stream_started, ok, error.
  */
 class ControlChannel(private val statusUpdater: (String) -> Unit) {
 
@@ -22,6 +24,7 @@ class ControlChannel(private val statusUpdater: (String) -> Unit) {
 
     private var ws: WebSocket? = null
     private var gamesCallback: ((List<GameInfo>) -> Unit)? = null
+    private var streamReadyCallback: ((videoPort: Int) -> Unit)? = null
 
     data class GameInfo(val id: String, val name: String, val src: String, val vr: Boolean)
 
@@ -44,10 +47,38 @@ class ControlChannel(private val statusUpdater: (String) -> Unit) {
                 onDone(true)
             }
 
+            override fun onMessage(webSocket: WebSocket, text: String) {
+                handleServerMessage(JSONObject(text))
+            }
+
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                onDone(false)
+                statusUpdater("Connection failed: ${t.message}")
             }
         })
+    }
+
+    private fun handleServerMessage(msg: JSONObject) {
+        when (msg.optString("t")) {
+            "welcome" -> statusUpdater("Paired with ${msg.optString("name")}")
+            "games" -> {
+                val items = msg.optJSONArray("items") ?: JSONArray()
+                val games = (0 until items.length()).mapNotNull { i ->
+                    val g = items.optJSONObject(i) ?: return@mapNotNull null
+                    GameInfo(
+                        id = g.optString("id"),
+                        name = g.optString("name"),
+                        src = g.optString("src"),
+                        vr = g.optBoolean("vr"),
+                    )
+                }
+                gamesCallback?.invoke(games)
+            }
+            "stream_started" -> {
+                val port = msg.optInt("udp_port", 0)
+                if (port > 0) streamReadyCallback?.invoke(port)
+            }
+            "error" -> statusUpdater("Server error: ${msg.optString("code")}")
+        }
     }
 
     fun listGames(callback: (List<GameInfo>) -> Unit) {
@@ -59,9 +90,9 @@ class ControlChannel(private val statusUpdater: (String) -> Unit) {
         ws?.send(JSONObject().put("t", "set_mode").put("mode", mode).toString())
     }
 
-    fun startStream(host: String, w: Int, h: Int, fps: Int, codec: String, bitrateMbps: Int,
+    fun startStream(w: Int, h: Int, fps: Int, codec: String, bitrateMbps: Int,
                     onReady: (videoPort: Int) -> Unit) {
-        VideoPortCallback.onReady = onReady
+        streamReadyCallback = onReady
         ws?.send(
             JSONObject()
                 .put("t", "start_stream")
@@ -82,18 +113,7 @@ class ControlChannel(private val statusUpdater: (String) -> Unit) {
         client.dispatcher.executorService.shutdown()
     }
 
-    /** Singleton bridge: OkHttp listener results feed the UDP receiver setup. */
-    private object VideoPortCallback {
-        var onReady: ((Int) -> Unit)? = null
-        fun fire(port: Int) { onReady?.invoke(port) }
-    }
-
     companion object {
         const val PORT_DEFAULT = 9420
-    }
-
-    init {
-        // Route server messages (welcome / stream_started / games / error) to helpers.
-        // Implemented with a listener wrapper above; games + stream_started handled here.
     }
 }
