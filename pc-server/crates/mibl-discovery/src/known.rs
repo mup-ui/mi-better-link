@@ -11,12 +11,11 @@ use crate::{GameEntry, GameSource, LaunchCmd};
 /// Steam appids we hard-code as VR-capable (bootstrap cache; the full category
 /// lookup lands in v0.4, docs/ROADMAP.md).
 const KNOWN_VR_STEAM_APPS: &[u32] = &[
-    745890, // Skyrim VR
-    250820, // SteamVR
-    620,    // Portal 2 (VR beta)
-    323580, // Elite Dangerous
+    745890,  // Skyrim VR
+    620,     // Portal 2 (VR beta)
+    323580,  // Elite Dangerous
     1174180, // Red Matter 2
-    250790, //陋 Shadows — placeholder trimmed below
+    1086970, // BONEWORKS
 ];
 
 /// Steam ids that should never appear as a game card.
