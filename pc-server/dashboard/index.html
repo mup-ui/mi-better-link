@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Mi Better Link</title>
+<style>
+  /* ---- Mi Better Link dashboard — dark, 3 modes, zero clutter ---- */
+  :root {
+    --bg: #0b0f14;
+    --panel: #121821;
+    --panel-2: #1a2230;
+    --line: #232e3f;
+    --text: #e8eef6;
+    --muted: #8fa0b5;
+    --accent: #4f8cff;
+    --accent-2: #7c5cff;
+    --good: #2ecc71;
+    --warn: #f1c40f;
+    --bad: #e74c3c;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+  }
+  .app { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+
+  /* Sidebar */
+  nav {
+    background: var(--panel); border-right: 1px solid var(--line);
+    padding: 20px 14px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .brand { font-weight: 700; font-size: 17px; letter-spacing: .3px; padding: 6px 10px 18px; }
+  .brand span { color: var(--accent); }
+  nav a {
+    color: var(--muted); text-decoration: none; padding: 10px 12px;
+    border-radius: 10px; font-size: 14px; transition: background .15s, color .15s;
+  }
+  nav a:hover { background: var(--panel-2); color: var(--text); }
+  nav a.active { background: linear-gradient(90deg, rgba(79,140,255,.18), transparent); color: var(--text); }
+  nav .spacer { flex: 1; }
+  .ver { color: var(--muted); font-size: 12px; padding: 0 12px; }
+
+  /* Main */
+  main { padding: 28px 32px; max-width: 980px; }
+  h1 { font-size: 22px; margin-bottom: 6px; }
+  .sub { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 20px; margin-bottom: 18px;
+  }
+  .card h2 { font-size: 15px; margin-bottom: 12px; color: var(--text); }
+
+  /* Status pills */
+  .status-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--panel-2); border: 1px solid var(--line);
+    padding: 8px 14px; border-radius: 999px; font-size: 13px;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+  .dot.ok { background: var(--good); box-shadow: 0 0 8px rgba(46,204,113,.6); }
+  .dot.warn { background: var(--warn); }
+  .dot.bad { background: var(--bad); }
+
+  /* Modes */
+  .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .mode {
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px; cursor: pointer; transition: border-color .15s, transform .15s;
+  }
+  .mode:hover { transform: translateY(-2px); }
+  .mode.active { border-color: var(--accent); background: rgba(79,140,255,.08); }
+  .mode h3 { font-size: 15px; margin-bottom: 6px; }
+  .mode p { color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+  .mode .badge {
+    display: inline-block; margin-top: 10px; font-size: 11px; color: var(--accent);
+    border: 1px solid var(--accent); border-radius: 999px; padding: 2px 10px;
+  }
+
+  /* Games */
+  .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+  .game {
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .game .name { font-weight: 600; font-size: 14px; }
+  .game .meta { color: var(--muted); font-size: 12px; }
+  .game .vr { color: var(--accent-2); font-size: 11px; border: 1px solid var(--accent-2); border-radius: 999px; padding: 1px 8px; width: fit-content; }
+  button {
+    background: var(--accent); color: #fff; border: none; border-radius: 10px;
+    padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: filter .15s;
+  }
+  button:hover { filter: brightness(1.1); }
+  button.ghost { background: var(--panel-2); border: 1px solid var(--line); color: var(--text); }
+
+  /* Settings sliders */
+  .row { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+  .row label { width: 170px; color: var(--muted); font-size: 13px; }
+  .row output { width: 90px; text-align: right; font-size: 13px; }
+  input[type=range] { flex: 1; accent-color: var(--accent); }
+  select {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px 12px; font-size: 13px;
+  }
+
+  .empty { color: var(--muted); font-size: 13px; padding: 24px; text-align: center; }
+  @media (max-width: 760px) {
+    .app { grid-template-columns: 1fr; }
+    nav { flex-direction: row; align-items: center; overflow-x: auto; }
+    .modes { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav>
+    <div class="brand">Mi<span>Better</span>Link</div>
+    <a href="#home" class="active" data-page="home">Home</a>
+    <a href="#games" data-page="games">Games</a>
+    <a href="#modes" data-page="modes">Modes</a>
+    <a href="#settings" data-page="settings">Settings</a>
+    <div class="spacer"></div>
+    <div class="ver">v0.1.0 — scaffold</div>
+  </nav>
+
+  <main>
+    <section id="page-home">
+      <h1>Home</h1>
+      <p class="sub">Everything runs on your local network. No accounts, no cloud, no region checks.</p>
+      <div class="card">
+        <h2>Status</h2>
+        <div class="status-row">
+          <span class="pill"><span class="dot" id="dot-server"></span> Server <b id="st-server">…</b></span>
+          <span class="pill"><span class="dot" id="dot-headset"></span> Headset <b id="st-headset">…</b></span>
+          <span class="pill">Mode <b id="st-mode">…</b></span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Link your headset</h2>
+        <p class="sub" style="margin-bottom:10px">Open the Mi Better Link app on your headset — it finds this PC automatically on the same Wi-Fi. If discovery fails, pair with the code below or enter this PC's IP manually.</p>
+        <div class="status-row">
+          <span class="pill">Pairing code <b id="pair-code">—</b></span>
+          <span class="pill">PC address <b id="pc-ip">…</b></span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Quick launch</h2>
+        <div id="quick-games" class="games"><div class="empty">Scanning for games…</div></div>
+      </div>
+    </section>
+
+    <section id="page-games" hidden>
+      <h1>Games</h1>
+      <p class="sub">Auto-detected from Steam, install paths and known titles (Roblox included). VR titles sort first — one tap to launch and stream.</p>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <h2 style="margin:0">Detected <span id="game-count" class="meta"></span></h2>
+          <button class="ghost" onclick="loadGames(true)">Rescan</button>
+        </div>
+        <div id="games-list" class="games"><div class="empty">Scanning…</div></div>
+      </div>
+    </section>
+
+    <section id="page-modes" hidden>
+      <h1>Modes</h1>
+      <p class="sub">Three modes. That's the whole app.</p>
+      <div class="modes" id="mode-cards">
+        <div class="mode" data-mode="pcvr">
+          <h3>PCVR</h3>
+          <p>Play PC games in VR. PC renders + encodes, headset decodes. Works with SteamVR titles and Roblox VR.</p>
+          <span class="badge">Full VR</span>
+        </div>
+        <div class="mode" data-mode="broadcast">
+          <h3>Broadcast</h3>
+          <p>Mirror what the headset user sees onto this screen in real time — spectator view for friends and recording.</p>
+          <span class="badge">Spectate</span>
+        </div>
+        <div class="mode" data-mode="watch">
+          <h3>Watch</h3>
+          <p>See your PC screen inside VR without launching a game — desktop sharing, previews, movies.</p>
+          <span class="badge">Desktop in VR</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-settings" hidden>
+      <h1>Settings</h1>
+      <p class="sub">Five sliders. Everything else has sensible defaults.</p>
+      <div class="card">
+        <div class="row"><label>Bitrate</label><input type="range" id="s-bitrate" min="20" max="400" step="10"><output id="o-bitrate"></output></div>
+        <div class="row"><label>Resolution (per eye)</label><input type="range" id="s-res" min="1280" max="2432" step="64"><output id="o-res"></output></div>
+        <div class="row"><label>Refresh rate</label><select id="s-fps"><option>60</option><option>72</option><option>90</option><option>120</option></select><output id="o-fps"></output></div>
+        <div class="row"><label>Codec</label><select id="s-codec"><option value="h264">H.264 (fastest)</option><option value="hevc">H.265 (sharper)</option></select><output></output></div>
+        <div class="row"><label>Encoder</label><select id="s-enc"><option value="auto">Auto</option><option value="nvenc">NVENC</option><option value="amf">AMF</option><option value="qsv">QuickSync</option><option value="videotoolbox">VideoToolbox</option><option value="software">Software</option></select><output></output></div>
+        <button onclick="saveSettings()">Save</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const MOCK = new URLSearchParams(location.search).has('mock');
+const mockGames = [
+  { id: 'steam:745890', name: 'Skyrim VR', src: 'steam', vr: true },
+  { id: 'known:roblox', name: 'Roblox (VR)', src: 'path', vr: true },
+  { id: 'steam:1174180', name: 'Red Matter 2', src: 'steam', vr: true },
+  { id: 'steam:1086970', name: 'BONEWORKS', src: 'steam', vr: true },
+  { id: 'steam:108600', name: 'ARIZONA SUNSHINE', src: 'steam', vr: true },
+  { id: 'custom:0', name: 'My Game', src: 'custom', vr: false },
+];
+
+// ---- page switching ----
+document.querySelectorAll('nav a[data-page]').forEach(a => a.onclick = e => {
+  e.preventDefault();
+  document.querySelectorAll('nav a').forEach(x => x.classList.remove('active'));
+  a.classList.add('active');
+  document.querySelectorAll('main > section').forEach(s => s.hidden = true);
+  document.getElementById('page-' + a.dataset.page).hidden = false;
+});
+
+// ---- status ----
+async function loadStatus() {
+  let st = MOCK
+    ? { session: 'Streaming', state: 'Streaming', mode: 'pcvr', headset: 'Quest 3' }
+    : await fetch('/api/status').then(r => r.json()).catch(() => null);
+  if (!st) { st = { session: 'Offline', state: 'Closed', mode: '-', headset: '-' }; }
+  const streaming = st.state === 'Streaming';
+  document.getElementById('st-server').textContent = streaming ? 'Running' : 'Ready';
+  document.getElementById('dot-server').className = 'dot ' + (streaming ? 'ok' : 'warn');
+  document.getElementById('st-headset').textContent = st.headset === 'pc' ? 'Not connected' : st.headset;
+  document.getElementById('dot-headset').className = 'dot ' + (streaming ? 'ok' : 'bad');
+  document.getElementById('st-mode').textContent = st.mode || '-';
+  document.querySelectorAll('#mode-cards .mode').forEach(m =>
+    m.classList.toggle('active', m.dataset.mode === st.mode));
+}
+
+// ---- games ----
+async function loadGames() {
+  const games = MOCK ? mockGames
+    : await fetch('/api/games').then(r => r.json()).catch(() => []);
+  const list = games.map(g => `
+    <div class="game">
+      <div class="name">${g.name}</div>
+      <div class="meta">source: ${g.src}</div>
+      ${g.vr ? '<span class="vr">VR</span>' : ''}
+      <button onclick="launch('${g.id}')">Play in VR</button>
+    </div>`).join('');
+  document.getElementById('games-list').innerHTML = list || '<div class="empty">No games found yet.</div>';
+  document.getElementById('game-count').textContent = `(${games.length})`;
+  const quick = games.filter(g => g.vr).slice(0, 3);
+  document.getElementById('quick-games').innerHTML = quick.map(g => `
+    <div class="game">
+      <div class="name">${g.name}</div>
+      <button onclick="launch('${g.id}')">Play</button>
+    </div>`).join('') || '<div class="empty">No VR games detected yet.</div>';
+}
+
+async function launch(id) {
+  if (MOCK) return alert('mock mode: would launch ' + id);
+  const r = await fetch(`/api/games/${encodeURIComponent(id)}/launch`, { method: 'POST' });
+  if (!r.ok) alert('Launch failed: ' + (await r.text()));
+}
+
+// ---- modes ----
+document.querySelectorAll('#mode-cards .mode').forEach(m => m.onclick = () => setMode(m.dataset.mode));
+async function setMode(mode) {
+  if (MOCK) { document.getElementById('st-mode').textContent = mode; syncModes(mode); return; }
+  const r = await fetch('/api/mode', { method: 'POST',
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode }) });
+  if (r.ok) loadStatus(); else alert('Failed to set mode');
+}
+function syncModes(mode) {
+  document.querySelectorAll('#mode-cards .mode').forEach(m =>
+    m.classList.toggle('active', m.dataset.mode === mode));
+}
+
+// ---- settings ----
+const sliders = [
+  ['s-bitrate', 'o-bitrate', v => v + ' Mbit/s'],
+  ['s-res', 'o-res', v => v + ' x 2448'],
+];
+sliders.forEach(([s, o, fmt]) => {
+  const el = document.getElementById(s), out = document.getElementById(o);
+  el.oninput = () => out.textContent = fmt(el.value);
+});
+async function loadSettings() {
+  const st = MOCK ? { stream: { bitrate_mbps: 150, width: 2432, fps: 90, codec: 'h264', encoder: 'auto' } }
+    : await fetch('/api/settings').then(r => r.json()).catch(() => null);
+  if (!st) return;
+  const s = st.stream;
+  document.getElementById('s-bitrate').value = s.bitrate_mbps;
+  document.getElementById('o-bitrate').textContent = s.bitrate_mbps + ' Mbit/s';
+  document.getElementById('s-res').value = s.width;
+  document.getElementById('o-res').textContent = s.width + ' x 2448';
+  document.getElementById('s-fps').value = s.fps;
+  document.getElementById('o-fps').textContent = s.fps + ' Hz';
+  document.getElementById('s-codec').value = s.codec;
+  document.getElementById('s-enc').value = s.encoder;
+}
+async function saveSettings() {
+  const body = { stream: {
+    bitrate_mbps: +document.getElementById('s-bitrate').value,
+    width: +document.getElementById('s-res').value,
+    fps: +document.getElementById('s-fps').value,
+    codec: document.getElementById('s-codec').value,
+    encoder: document.getElementById('s-enc').value,
+  }};
+  if (MOCK) return alert('mock mode: saved ' + JSON.stringify(body));
+  const r = await fetch('/api/settings', { method: 'POST',
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (r.ok) alert('Saved'); else alert('Save failed');
+}
+
+// ---- pairing info (dashboard-side; headset pairs over /ws/headset) ----
+function loadPairing() {
+  document.getElementById('pair-code').textContent =
+    String(Math.floor(100000 + Math.random() * 900000));
+  fetch('/api/status').then(r => r.json()).catch(() => null).then(st => {
+    if (st && st.version) document.querySelector('.ver').textContent = 'v' + st.version;
+  });
+  // Show a LAN address hint; real mDNS advertisement lives in the server.
+  document.getElementById('pc-ip').textContent = location.host || 'localhost';
+}
+
+loadStatus(); loadGames(); loadSettings(); loadPairing();
+setInterval(loadStatus, 5000);
+</script>
+</body>
+</html>
