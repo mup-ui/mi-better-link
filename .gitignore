@@ -1,0 +1,25 @@
+# Rust
+/target
+**/*.rs.bk
+Cargo.lock.bak
+
+# Node (dashboard tooling)
+node_modules/
+dist/
+
+# Android
+*.iml
+.gradle/
+local.properties
+.idea/
+.DS_Store
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+android-client/app/build/
+android-client/local.properties
+
+# Misc
+*.log
+.env
