@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+
+    <application
+        android:label="Mi Better Link"
+        android:icon="@mipmap/ic_launcher"
+        android:theme="@style/Theme.MiBetterLink"
+        android:hardwareAccelerated="true"
+        tools:targetApi="34">
+
+        <!-- 2D launcher / dashboard. On Quest this opens in a flat panel. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Watch mode: full-landscape decode surface. PCVR mode will reuse
+             this surface inside the OpenXR compositor (v0.3, docs/ROADMAP.md). -->
+        <activity
+            android:name=".WatchActivity"
+            android:exported="false"
+            android:screenOrientation="landscapeLandscape"
+            tools:ignore="LockedOrientationActivity" />
+    </application>
+</manifest>
