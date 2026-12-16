@@ -40,11 +40,11 @@ class WatchActivity : AppCompatActivity() {
         ch.connect(host, ControlChannel.PORT_DEFAULT) { paired ->
             if (!paired) return@connect
             ch.setMode("watch")
-            ch.startStream(host, 1920, 1080, 60, "h264", 40) { videoPort ->
-                // UDP socket pointed at the PC's video port; we are the client,
-                // the PC replies to our source address.
+            ch.startStream(1920, 1080, 60, "h264", 40) { videoPort ->
+                // UDP socket bound locally; the PC sends fragments to the
+                // address it saw on the control channel. A first ping packet
+                // to the PC's video port punches through most NATs.
                 val socket = DatagramSocket()
-                socket.soTimeout = 0
                 InetAddress.getByName(host)
                 decoder = VideoDecoder(surface, "h264")
                 decoder?.start(1920, 1080)
