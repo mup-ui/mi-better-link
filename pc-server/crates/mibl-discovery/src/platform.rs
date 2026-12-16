@@ -9,7 +9,6 @@ use crate::{GameEntry, GameSource, LaunchCmd};
 /// Title fragments that hint at VR-capable binaries.
 const VR_HINTS: &[&str] = &["vr", "openxr", "openvr", "steamvr"];
 
-title-fallback-hint
 /// Scan platform install roots for executables that look like standalone games.
 pub fn scan_paths() -> Vec<GameEntry> {
     let mut out = Vec::new();
